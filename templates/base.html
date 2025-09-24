@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Flask Blog{% endblock %}</title>
+    <style>
+        /* step 1: Set The Foundation */
+        html {
+            height: 100%;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            min-height: 100%;
+            /* Make body at least as tall as the screen */
+            display: flex;
+            /* Active Flexbox */
+            flex-direction: column;
+            /* Stack items vertically */
+        }
+
+
+        /* Step 2: Make the content area grow */
+        .content {
+            /* Or 'main.content' if you used the <main> tag */
+            padding: 20px;
+            flex-grow: 1;
+            /* This is the magic! It tells the content to take up all available empty space. */
+        }
+
+        .navbar {
+            background-color: #333;
+            overflow: hidden;
+            display: flex;
+            /* Use flexbox for better alignment */
+            justify-content: space-between;
+            /* Pushes items to the ends */
+            align-items: center;
+            /* Vertically centers items */
+            padding: 0 20px;
+            /* Add some horizontal padding */
+        }
+
+        .nav-links-left a,
+        .nav-links-right a,
+        .nav-links-right span {
+            display: inline-block;
+            /* Changed from float */
+            color: white;
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+
+        .footer {
+            background-color: #f1f1f1;
+            text-align: center;
+            padding: 10px;
+            /* position: fixed; */
+            width: 100%;
+        }
+
+        /* Styling for flash messages */
+        .flash-messages {
+            list-style: none;
+            padding: 10px 20px;
+            margin: 0;
+        }
+
+        .flash-messages li {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-links-left">
+            <a href="{{ url_for('home') }}">Home</a>
+        </div>
+
+        <div class="nav-links-right">
+            {% if current_user %}
+            {# If a user is logged in #}
+            <a href="{{ url_for('create_post') }}">New Post</a>
+            <span>Welcome, {{ current_user.username }}!</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+            {# If no user is logged in #}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {# ===== FLASH MESSAGES BLOCK ===== #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <ul class="flash-messages">
+        {% for category, message in messages %}
+        <li class="alert-{{ category }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% endwith %}
+
+    <main class="content">
+        {% block content %}
+        <p>This is default content from the base template.</p>
+        {% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2023 My Awesome Flask Blog. All rights reserved.</p>
+    </footer>
+
+    {# This block is for page-specific JavaScript files #}
+    {% block scripts %}
+    {% endblock %}
+
+</body>
+
+</html>

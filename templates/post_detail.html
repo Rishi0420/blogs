@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<article>
+    <h1>{{ post.title }}</h1>
+
+    {# --- Metadata and Action Buttons --- #}
+    <p>
+        <em>by <a href="{{ url_for('user_profile', username=post.author.username) }}">{{ post.author.username
+                }}</a></em>
+    </p>
+
+    <div>
+        <strong>Categories:</strong>
+        {% for category in post.categories %}
+        <span>{{ category.name }}</span>
+        {% else %}
+        <span>Uncategorized</span>
+        {% endfor %}
+    </div>
+
+    {% if current_user == post.author %}
+    <div>
+        <a href="{{ url_for('edit_post', post_id=post.id) }}">Edit</a>
+        <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST" style="display:inline;">
+            <button type="submit"
+                onclick="return confirm('Are you sure you want to delete this post?');">Delete</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <hr>
+
+    {# --- POST IMAGE --- #}
+    {# This is the ideal location for the main image on the detail page. #}
+    {% if post.image_file %}
+    <img src="{{ url_for('static', filename='uploads/' + post.image_file) }}" alt="Post Image"
+        style="max-width: 100%; height: auto; margin-bottom: 20px;">
+    {% endif %}
+
+    {# --- Full Post Content --- #}
+    <p>{{ post.content }}</p>
+</article>
+
+{# --- Comments Section --- #}
+<hr>
+<h3>Comments</h3>
+{# --- Display existing comments --- #}
+{% if post.comments %}
+{% for comment in post.comments %}
+<div>
+    <p><strong>{{ comment.comment_author.username }}:</strong> {{ comment.text }}</p>
+</div>
+{% endfor %}
+{% else %}
+<p>No comments yet. Be the first to comment!</p>
+{% endif %}
+
+{# --- Add New Comment Form (only for logged-in users) --- #}
+{% if current_user %}
+<h4>Leave a Comment:</h4>
+<form method="POST" action="{{ url_for('add_comment', post_id=post.id) }}">
+    <div>
+        <textarea name="comment_text" rows="3" cols="50" required></textarea>
+    </div>
+    <br>
+    <div>
+        <button type="submit">Submit Comment</button>
+    </div>
+</form>
+{% endif %}
+
+{% endblock %}
