@@ -1,4 +1,4 @@
-from flask import Flask, session, render_template, redirect, url_for, request, flash, abort
+from flask import Flask, session, render_template, redirect, url_for, request, flash, abort, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename  # For secure file names
@@ -21,6 +21,45 @@ def allowed_file(filename):
            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
+# ==================== API ROUTES ====================
+
+# First API endpoint ahe
+@app.route('/api/posts', methods=['GET'])
+def get_posts_api():
+
+    all_posts = Post.query.all()
+
+    posts_list = []
+    for post in all_posts:
+        post_data = {
+            'id': post.id,
+            'title': post.title,
+            'content': post.content,
+            'author_username': post.author.username
+            # Note: We are sending the username, not the whole author object
+        }
+        posts_list.append(post_data)
+
+    # 3. Use 'jsonify' to convert list into JSON response.
+    return jsonify(posts_list)
+
+
+@app.route('/api/posts/<int:post_id>', methods=['GET'])
+def get_specific_post(post_id):
+    post = Post.query.get_or_404(post_id)
+
+    specific_post = {
+        'title': post.title,
+        'content': post.content,
+        'categories': [category.name for category in post.categories],
+        'author_username': post.author.username,
+        'id': post.id
+    }
+
+    return jsonify(specific_post)
+
+
+# ==================== Database ====================
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
@@ -75,9 +114,8 @@ class Comment(db.Model):
     # This stores the ID of the post the comment belongs to
     post_id = db.Column(db.Integer, db.ForeignKey('post.id'), nullable=False)
 
-# ===== Routes =====
 
-
+# ==================== Routes ====================
 @app.route("/")
 def home():
     # Query the database to get all posts.
@@ -175,7 +213,7 @@ def create_post():
             if file and file.filename != '' and allowed_file(file.filename):
                 filename = secure_filename(file.filename)
                 file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-                new_post.image_file = filename # Save the filename to the DB
+                new_post.image_file = filename  # Save the filename to the DB
 
         # Get the list of selected category IDs from the form
         category_ids = request.form.getlist('categories')
